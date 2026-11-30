@@ -405,3 +405,8 @@ a.rating:hover { border-bottom-color: var(--muted); }
 
 /* anything marked hidden must never show, even if a layout rule sets display */
 [hidden] { display: none !important; }
+
+/* home: single "Order now" entry point */
+.order-btn { text-decoration: none; }
+.order-btn b[hidden] { display: none !important; }
+.btn-xl { padding: 15px 34px; font-size: 1.08rem; }

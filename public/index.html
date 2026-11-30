@@ -58,12 +58,11 @@
     <span class="brand-text"><span class="brand-te">పల్లె రుచులు</span><span class="brand-en">Pallay Ruchulu</span></span>
   </a>
   <nav class="links">
-    <a href="#products">Products</a>
     <a href="#how">How we make it</a>
     <a href="#track">Track order</a>
     <a href="#visit">Visit us</a>
   </nav>
-  <button class="cart-btn" id="openCart" type="button" aria-label="Open basket">🧺 <span>Basket</span> <b id="cartCount">0</b></button>
+  <a class="cart-btn order-btn" href="/order">Order now <b id="cartCount" hidden>0</b></a>
 </header>
 
 <main id="top">
@@ -73,7 +72,7 @@
       <h1><span class="te">అమ్మమ్మ చేతి రుచి,</span><span class="te"><em>ప్రతి ఉదయం తాజాగా.</em></span><span class="en">Grandma's taste, ground fresh every morning.</span></h1>
       <p class="lead">Stone-ground idly & dosa batter, millet dosa batter, soft chapatis and pooris — made the way our grandmothers did in the village, delivered to your kitchen in Nizampet & around.</p>
       <div class="hero-cta">
-        <a href="#products" class="btn btn-primary">Order now</a>
+        <a href="/order" class="btn btn-primary btn-xl">Order now →</a>
       </div>
       <div class="hero-meta">
         <a class="rating js-reviews" target="_blank" rel="noopener" title="See our Google reviews"><span class="stars">★★★★★</span><b id="ratingVal">5.0</b> on Google · <span id="reviewCount">41</span> reviews</a>
@@ -133,15 +132,6 @@
     <div><span>🕓</span><b>Fresh batch daily at 4 PM</b></div>
   </section>
 
-  <section id="products" class="section">
-    <div class="section-head">
-      <div class="muggu" aria-hidden="true"></div>
-      <p class="eyebrow-en">Today's fresh menu</p>
-      <h2>What's for breakfast today?</h2>
-    </div>
-    <div class="grid" id="productGrid"><div class="loading">Loading fresh products…</div></div>
-  </section>
-
   <section id="how" class="section how">
     <div class="section-head"><p class="eyebrow-en">From our village kitchen to yours</p><h2>How we make it</h2></div>
     <ol class="steps">
@@ -193,66 +183,6 @@
   <p class="muted small">© <span id="yr"></span> Pallay Ruchulu · <a href="/admin">Owner login</a></p>
 </footer>
 
-<!-- ===== Basket drawer: step 1 basket, step 2 details ===== -->
-<div class="scrim" id="scrim" hidden></div>
-<aside class="drawer" id="drawer" aria-label="Your basket" aria-hidden="true">
-  <div class="drawer-head">
-    <button class="icon-btn back-btn" id="backToBasket" type="button" aria-label="Back to basket" hidden>←</button>
-    <h3 id="drawerTitle">🧺 Your basket</h3>
-    <div class="step-dots" aria-hidden="true"><i class="on"></i><i id="dot2"></i></div>
-    <button class="icon-btn" id="closeCart" type="button" aria-label="Close">✕</button>
-  </div>
-  <div class="drawer-body">
-    <section id="stepBasket">
-      <div id="cartItems"></div>
-      <div id="cartEmpty" class="empty">
-        <div class="empty-art">🥣</div>
-        <p>Your basket is empty.<br>Fresh batter is waiting!</p>
-      </div>
-      <div id="basketFoot" hidden>
-        <div class="totals">
-          <div><span>Subtotal</span><b id="subtotal">₹0</b></div>
-          <div><span>Delivery</span><b id="deliveryFee">₹0</b></div>
-          <div class="free-hint" id="freeHint"></div>
-          <div class="grand"><span>Total</span><b id="grandTotal">₹0</b></div>
-        </div>
-        <button class="btn btn-primary full" id="toDetails" type="button">Continue →</button>
-      </div>
-    </section>
-
-    <form id="checkout" class="checkout" hidden novalidate>
-      <input name="name" placeholder="Your name" autocomplete="name" required>
-      <input name="phone" placeholder="Phone number (WhatsApp)" inputmode="tel" autocomplete="tel" required>
-      <div class="seg">
-        <label><input type="radio" name="mode" value="delivery" checked><span>🛵 Home delivery</span></label>
-        <label><input type="radio" name="mode" value="pickup"><span>🏪 Pick up at shop</span></label>
-      </div>
-      <div id="deliveryFields">
-        <textarea name="address" id="addressField" rows="2" placeholder="Flat / house no, street, area, landmark"></textarea>
-        <button class="loc-btn" id="locBtn" type="button">📍 Share my location for delivery</button>
-        <p class="loc-status" id="locStatus">We deliver within 5 km of Nizampet.</p>
-      </div>
-      <input name="note" placeholder="Any note? (optional)">
-      <div class="pay-total"><span>💵 Cash on delivery</span><b id="payTotal">₹0</b></div>
-      <p class="form-error" id="formError" role="alert"></p>
-      <button class="btn btn-primary full" id="placeOrder" type="submit">Place order</button>
-    </form>
-  </div>
-</aside>
-
-<!-- ===== Order received ===== -->
-<div class="modal" id="success" hidden>
-  <div class="modal-card">
-    <div class="success-art">✅</div>
-    <h3>Order received!</h3>
-    <p>Your order number is <b id="sId"></b></p>
-    <p class="muted">Total <b id="sTotal"></b> · Cash on delivery</p>
-    <p class="wa-step">📲 We'll send you a confirmation on WhatsApp shortly.</p>
-    <button class="btn btn-primary full" id="sClose" type="button">Done</button>
-  </div>
-</div>
-
-<button class="basket-bar" id="basketBar" type="button" hidden></button>
 <div class="toast" id="toast" role="status"></div>
 <script src="app.js"></script>
 </body>

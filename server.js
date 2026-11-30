@@ -24,6 +24,7 @@ http.createServer((req, res) => {
   let rel = decodeURIComponent(url.pathname);
   if (rel === '/') rel = '/index.html';
   if (rel === '/admin' || rel === '/admin/') rel = '/admin.html';
+  if (rel === '/order' || rel === '/order/') rel = '/order.html';
   if (/^\/staff\/[a-f0-9]{32,64}\/?$/.test(rel)) rel = '/staff.html';
   const file = path.normalize(path.join(PUBLIC_DIR, rel));
   if (!file.startsWith(PUBLIC_DIR + path.sep)) { res.writeHead(403); return res.end('Forbidden'); }

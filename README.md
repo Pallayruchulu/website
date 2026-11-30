@@ -61,7 +61,7 @@ Local runs use the **same Supabase database** as the live site.
 
 ## Features
 
-**Customer website**: opening animation, product menu with stock badges, basket → checkout (delivery or pickup, cash or UPI), order ID + UPI pay + WhatsApp share, order tracking, Google Maps, WhatsApp button.
+**Customer website**: home page (`/`) with the opening animation, story, reviews, order tracking and shop details, plus one **Order now** button that opens the ordering page (`/order`). The ordering page works like a food-delivery app: menu with ADD/steppers, a basket panel (computer) or bottom bar (phone), then Basket → Details → Order received. Cash on delivery, optional location pin, 5 km delivery area.
 
 **Owner dashboard** (`/admin`)
 - **Overview**: packets sold today/this month, sales ₹, stock in hand, orders to deliver, 14-day chart, per-product table, low-stock alerts
