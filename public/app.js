@@ -12,7 +12,6 @@
   const SHOP_WHATSAPP = '917993508884'; // fallback if settings can't load
   let settings = { deliveryCharge: 20, freeDeliveryAbove: 300, whatsapp: SHOP_WHATSAPP, phone: '+91 79935 08884', upiId: '' };
   let cart = store.get('pr_cart', {}); // id -> qty
-  let filter = 'all';
 
   // ---------- Intro ----------
   const intro = $('#intro');
@@ -97,11 +96,9 @@
     poori: '<svg viewBox="0 0 80 60" width="78"><ellipse cx="28" cy="38" rx="20" ry="13" fill="#e9a94a" stroke="#b5732a" stroke-width="2"/><path d="M12 34 q16 -14 32 0" fill="#f4c46e"/><ellipse cx="54" cy="32" rx="19" ry="13" fill="#eeb455" stroke="#b5732a" stroke-width="2"/><path d="M39 28 q15 -13 30 0" fill="#f7cf80"/></svg>'
   };
 
-  const category = (p) => (/batter|dosa|idly|idli/i.test(p.id + p.name) ? 'batter' : 'ready');
-
   // ---------- Products ----------
   function renderProducts() {
-    const list = products.filter((p) => filter === 'all' || category(p) === filter);
+    const list = products;
     const grid = $('#productGrid');
     if (!list.length) { grid.innerHTML = '<div class="loading">Nothing here right now.</div>'; return; }
     grid.innerHTML = list.map((p) => {
@@ -123,13 +120,6 @@
     // staggered reveal
     $$('.card', grid).forEach((c, i) => setTimeout(() => c.classList.add('in'), 60 * i));
   }
-
-  $('#mood').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    filter = b.dataset.filter;
-    $$('#mood button').forEach((x) => x.classList.toggle('on', x === b));
-    renderProducts();
-  });
 
   document.addEventListener('click', (e) => {
     const inc = e.target.closest('[data-inc]');
