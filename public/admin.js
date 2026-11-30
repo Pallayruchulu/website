@@ -218,6 +218,7 @@
         <h3>${esc(o.id)} · ${esc(o.customer.name)} <span class="pill st-${o.status}">${STATUS[o.status]}</span>${o.channel === 'shop' ? '<span class="pill shop">Shop counter</span>' : o.channel === 'stall' ? `<span class="pill shop">Stall · ${esc(o.note.replace('Sold by ', ''))}</span>` : ''}</h3>
         <div class="meta">${fmtTime(o.createdAt)} · ${o.mode === 'pickup' ? '🏪 Pickup' : '🛵 Delivery'} · ${o.payment.toUpperCase()}</div>
         <div class="items">${o.items.map((l) => `${esc(l.name)} × <b>${l.qty}</b>`).join(' · ')} <span class="muted">(${pk} packet${pk === 1 ? '' : 's'})</span></div>
+        ${o.customer.deliveryBy ? `<div class="meta" style="color:var(--green);font-weight:600">🕓 ${o.mode === 'pickup' ? 'Pickup' : 'Deliver'}: ${esc(o.customer.deliveryBy)} <span class="muted" style="font-weight:400">(promised at order time)</span></div>` : ''}
         ${o.customer.address ? `<div class="meta">📍 ${esc(o.customer.address)}</div>` : ''}
         ${o.note ? `<div class="meta">📝 ${esc(o.note)}</div>` : ''}
         ${phone ? `<div class="contact"><a href="tel:${esc(phone)}">📞 ${esc(o.customer.phone)}</a>${wa ? `<a href="${wa}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}</div>` : ''}

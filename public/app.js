@@ -71,11 +71,16 @@
     // Google reviews: owner's own "write a review" link (Settings) or the Google listing as fallback
     const listing = 'https://www.google.com/search?q=' + encodeURIComponent('Pallay Ruchulu Nizampet Hyderabad reviews');
     $$('.js-reviews').forEach((a) => (a.href = settings.reviewUrl || listing));
-    $$('.js-write-review').forEach((a) => (a.href = settings.reviewUrl || listing));
+    // A Google reviews link ends in "lrd=<id>,1" (shows reviews); ",3" opens the "write a review" box directly
+    const writeUrl = (settings.reviewUrl || '').replace(/(lrd=[^,&]+,)\d/, (m, p) => p + '3') || listing;
+    $$('.js-write-review').forEach((a) => (a.href = writeUrl));
     $('#addr').textContent = settings.address || '';
     $('#hours').textContent = settings.hours || '';
     $('#callBtn').href = 'tel:' + (settings.phone || '').replace(/\s/g, '');
     $('#ribbonDelivery').textContent = `Free delivery above ${rupee(settings.freeDeliveryAbove)}`;
+    const r = window.PRSlot.rulesSummary(settings);
+    $('#ribbonBatch').textContent = `🔥 Fresh batch every day at ${r.batch}`;
+    $('#ribbonRules').textContent = `Order ${r.sameDay} → delivered in 1 hour (till ${r.till}) · After ${r.until} → next morning before ${r.morning}`;
     // open-now indicator (IST, 6am-8pm default)
     const h = new Date(Date.now() + (330 + new Date().getTimezoneOffset()) * 60000).getHours();
     const el = $('#openNow');
@@ -162,7 +167,7 @@
     $('#checkout').hidden = ids.length === 0;
     $('#cartItems').innerHTML = ids.map((id) => {
       const p = products.find((x) => x.id === id); if (!p) return '';
-      return `<div class="line"><div class="em">${esc(p.emoji)}</div>
+      return `<div class="line"><div class="em">${ART[p.id] || esc(p.emoji)}</div>
         <div><b>${esc(p.name)}</b><small>${rupee(p.price)} · ${esc(p.unit)}</small></div>
         <div class="stepper"><button data-dec="${esc(id)}" aria-label="Remove one">−</button><span>${cart[id]}</span><button data-inc="${esc(id)}" aria-label="Add one">+</button></div></div>`;
     }).join('');
@@ -173,12 +178,19 @@
     const gap = settings.freeDeliveryAbove - t.sub;
     $('#freeHint').textContent = t.mode === 'delivery' && gap > 0 ? `Add ${rupee(gap)} more for free delivery 🛵` : '';
     $('#addressField').hidden = t.mode === 'pickup';
+    const slot = window.PRSlot.deliverySlot(Date.now(), settings);
+    $('#slotInfo').textContent = (t.mode === 'pickup' ? '🏪 Ready for pickup: ' : '🛵 Delivery: ') + slot.text;
+    const count = Object.values(cart).reduce((a, b) => a + b, 0);
+    const bar = $('#basketBar');
+    bar.hidden = !count || drawer.classList.contains('open');
+    bar.innerHTML = `🧺 ${count} item${count === 1 ? '' : 's'} · <b>${rupee(t.sub)}</b> <span>Checkout →</span>`;
   }
 
   const drawer = $('#drawer'), scrim = $('#scrim');
-  function openCart() { drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false'); scrim.hidden = false; document.body.classList.add('lock'); }
-  function closeCart() { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); scrim.hidden = true; document.body.classList.remove('lock'); }
+  function openCart() { $('#basketBar').hidden = true; drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false'); scrim.hidden = false; document.body.classList.add('lock'); }
+  function closeCart() { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); scrim.hidden = true; document.body.classList.remove('lock'); renderCart(); }
   $('#openCart').addEventListener('click', openCart);
+  $('#basketBar').addEventListener('click', openCart);
   $('#closeCart').addEventListener('click', closeCart);
   scrim.addEventListener('click', closeCart);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCart(); });
@@ -237,6 +249,7 @@
       '',
       `👤 ${body.name} · 📞 ${body.phone}`,
       body.mode === 'pickup' ? '🏪 Pickup at shop' : `🛵 Deliver to: ${body.address}`,
+      order.deliveryBy ? `🕓 ${body.mode === 'pickup' ? 'Pickup' : 'Delivery'}: ${order.deliveryBy}` : null,
       body.note ? `📝 ${body.note}` : null
     ].filter((l) => l !== null).join('\n');
     const wa = waLink(msg);
@@ -248,7 +261,7 @@
     setTimeout(() => {
       $('#sWaMsg').innerHTML = 'If WhatsApp didn\'t open, tap the button below to send your order.';
       window.location.href = wa;
-    }, 1500);
+    }, 300);
   }
   $('#sClose').addEventListener('click', () => ($('#success').hidden = true));
 

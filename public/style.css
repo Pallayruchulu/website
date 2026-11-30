@@ -371,3 +371,16 @@ a.rating:hover { border-bottom-color: var(--muted); }
 .review-btn:hover { background: var(--clay); color: #fff; }
 .review-btn.light { color: var(--gold-soft); border-color: rgba(246, 230, 189, .5); margin: 6px 0 14px; }
 .review-btn.light:hover { background: var(--gold-soft); color: var(--green); }
+
+/* delivery promise, cash-only note, sticky basket bar */
+#products { scroll-margin-top: 90px; }
+.slot { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--green-soft); color: var(--green); font-weight: 600; font-size: .9rem; }
+.pay-note { margin: 0; padding: 10px 12px; border: 1.5px solid var(--green); background: var(--green-soft); color: var(--green); border-radius: 12px; font-weight: 600; text-align: center; }
+.basket-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 35; display: flex; align-items: center; gap: 10px; border: 0; cursor: pointer;
+  background: var(--green); color: #fff; font: 500 1rem Poppins, sans-serif; padding: 14px 22px; border-radius: 99px; box-shadow: 0 10px 30px rgba(16, 48, 31, .35); width: max-content; max-width: calc(100% - 32px); animation: barIn .3s ease-out; }
+.basket-bar span { background: var(--turmeric); color: #3b2a07; font-weight: 700; padding: 6px 14px; border-radius: 99px; margin-left: 4px; }
+.basket-bar[hidden] { display: none; }
+@keyframes barIn { from { transform: translate(-50%, 30px); opacity: 0; } }
+@media (max-width: 520px) { .basket-bar { width: calc(100% - 32px); justify-content: space-between; } }
+.line .em svg { width: 34px; height: auto; }
+@media (max-width: 520px) { .ribbon { font-size: .74rem; line-height: 1.35; } }
