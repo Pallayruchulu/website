@@ -68,11 +68,14 @@
   function applySettings() {
     $('#ratingVal').textContent = Number(settings.rating || 5).toFixed(1);
     $('#reviewCount').textContent = settings.reviews || 0;
+    // Google reviews: owner's own "write a review" link (Settings) or the Google listing as fallback
+    const listing = 'https://www.google.com/search?q=' + encodeURIComponent('Pallay Ruchulu Nizampet Hyderabad reviews');
+    $$('.js-reviews').forEach((a) => (a.href = settings.reviewUrl || listing));
+    $$('.js-write-review').forEach((a) => (a.href = settings.reviewUrl || listing));
     $('#addr').textContent = settings.address || '';
     $('#hours').textContent = settings.hours || '';
     $('#callBtn').href = 'tel:' + (settings.phone || '').replace(/\s/g, '');
     $('#ribbonDelivery').textContent = `Free delivery above ${rupee(settings.freeDeliveryAbove)}`;
-    $('.js-wa').forEach((a) => (a.href = waLink('Hi Pallay Ruchulu! I have a question.')));
     // open-now indicator (IST, 6am-8pm default)
     const h = new Date(Date.now() + (330 + new Date().getTimezoneOffset()) * 60000).getHours();
     const el = $('#openNow');
