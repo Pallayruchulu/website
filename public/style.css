@@ -384,3 +384,24 @@ a.rating:hover { border-bottom-color: var(--muted); }
 @media (max-width: 520px) { .basket-bar { width: calc(100% - 32px); justify-content: space-between; } }
 .line .em svg { width: 34px; height: auto; }
 @media (max-width: 520px) { .ribbon { font-size: .74rem; line-height: 1.35; } }
+
+/* two-step checkout */
+.drawer-head { gap: 8px; }
+.drawer-head h3 { flex: 1; }
+.back-btn { font-size: 1.3rem; padding: 4px 8px; color: var(--green); }
+.step-dots { display: flex; gap: 5px; }
+.step-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.step-dots i.on { background: var(--green); }
+#basketFoot { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
+#basketFoot[hidden], #deliveryFields[hidden] { display: none; }
+#deliveryFields { display: flex; flex-direction: column; gap: 8px; }
+.loc-btn { border: 1.5px dashed var(--green-2); background: #fff; color: var(--green); border-radius: 12px; padding: 11px; font: 600 .92rem Poppins, sans-serif; cursor: pointer; }
+.loc-btn:hover { background: var(--green-soft); }
+.loc-status { margin: 0; font-size: .82rem; color: var(--muted); }
+.loc-status.ok { color: #1f6b3a; font-weight: 600; }
+.loc-status.bad { color: var(--terra); }
+.pay-total { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; border-radius: 12px; background: var(--green-soft); color: var(--green); font-weight: 600; }
+.pay-total b { font-size: 1.15rem; }
+
+/* anything marked hidden must never show, even if a layout rule sets display */
+[hidden] { display: none !important; }

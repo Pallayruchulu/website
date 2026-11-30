@@ -55,7 +55,8 @@ create table if not exists orders (
   delivery    integer not null default 0,
   total       integer not null default 0,
   packets     integer not null default 0,
-  staff_id    uuid references staff(id) on delete set null
+  staff_id    uuid references staff(id) on delete set null,
+  notified_at timestamptz
 );
 create index if not exists orders_created_idx on orders (created_at desc);
 create index if not exists orders_status_idx on orders (status);

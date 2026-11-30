@@ -78,9 +78,8 @@
     $('#hours').textContent = settings.hours || '';
     $('#callBtn').href = 'tel:' + (settings.phone || '').replace(/\s/g, '');
     $('#ribbonDelivery').textContent = `Free delivery above ${rupee(settings.freeDeliveryAbove)}`;
-    const r = window.PRSlot.rulesSummary(settings);
-    $('#ribbonBatch').textContent = `🔥 Fresh batch every day at ${r.batch}`;
-    $('#ribbonRules').textContent = `Order ${r.sameDay} → delivered in 1 hour (till ${r.till}) · After ${r.until} → next morning before ${r.morning}`;
+    $('#ribbonRules').textContent = `🛵 Home delivery within ${settings.deliveryRadiusKm || 5} km of Nizampet`;
+    $('#locStatus').textContent = `We deliver within ${settings.deliveryRadiusKm || 5} km of Nizampet.`;
     // open-now indicator (IST, 6am-8pm default)
     const h = new Date(Date.now() + (330 + new Date().getTimezoneOffset()) * 60000).getHours();
     const el = $('#openNow');
@@ -152,7 +151,10 @@
     renderCart();
   }
 
-  // ---------- Cart ----------
+  // ---------- Basket & checkout (step 1: basket → step 2: details → order received) ----------
+  let step = 'basket';
+  let loc = null; // customer's GPS pin { lat, lng, km }
+
   function totals() {
     const sub = Object.entries(cart).reduce((s, [id, q]) => { const p = products.find((x) => x.id === id); return s + (p ? p.price * q : 0); }, 0);
     const mode = ($('input[name=mode]:checked') || {}).value || 'delivery';
@@ -160,11 +162,26 @@
     return { sub, delivery, total: sub + delivery, mode };
   }
 
+  function distanceKm(lat1, lng1, lat2, lng2) {
+    const R = 6371, rad = Math.PI / 180;
+    const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+  const radiusKm = () => Number(settings.deliveryRadiusKm) || 5;
+
   function renderCart() {
     const ids = Object.keys(cart);
-    $('#cartCount').textContent = Object.values(cart).reduce((a, b) => a + b, 0);
+    const count = Object.values(cart).reduce((a, b) => a + b, 0);
+    if (!ids.length) step = 'basket';
+    $('#cartCount').textContent = count;
+    $('#stepBasket').hidden = step !== 'basket';
+    $('#checkout').hidden = step !== 'details';
     $('#cartEmpty').hidden = ids.length > 0;
-    $('#checkout').hidden = ids.length === 0;
+    $('#basketFoot').hidden = !ids.length;
+    $('#backToBasket').hidden = step !== 'details';
+    $('#drawerTitle').textContent = step === 'details' ? '📝 Your details' : '🧺 Your basket';
+    $('#dot2').classList.toggle('on', step === 'details');
     $('#cartItems').innerHTML = ids.map((id) => {
       const p = products.find((x) => x.id === id); if (!p) return '';
       return `<div class="line"><div class="em">${ART[p.id] || esc(p.emoji)}</div>
@@ -177,13 +194,18 @@
     $('#grandTotal').textContent = rupee(t.total);
     const gap = settings.freeDeliveryAbove - t.sub;
     $('#freeHint').textContent = t.mode === 'delivery' && gap > 0 ? `Add ${rupee(gap)} more for free delivery 🛵` : '';
-    $('#addressField').hidden = t.mode === 'pickup';
-    const slot = window.PRSlot.deliverySlot(Date.now(), settings);
-    $('#slotInfo').textContent = (t.mode === 'pickup' ? '🏪 Ready for pickup: ' : '🛵 Delivery: ') + slot.text;
-    const count = Object.values(cart).reduce((a, b) => a + b, 0);
+    $('#deliveryFields').hidden = t.mode === 'pickup';
+    $('#payTotal').textContent = rupee(t.total);
     const bar = $('#basketBar');
     bar.hidden = !count || drawer.classList.contains('open');
     bar.innerHTML = `🧺 ${count} item${count === 1 ? '' : 's'} · <b>${rupee(t.sub)}</b> <span>Checkout →</span>`;
+  }
+
+  function goStep(s) {
+    step = s;
+    renderCart();
+    $('#drawer .drawer-body').scrollTop = 0;
+    if (s === 'details') { const n = $('#checkout [name=name]'); if (!n.value) setTimeout(() => n.focus(), 250); }
   }
 
   const drawer = $('#drawer'), scrim = $('#scrim');
@@ -192,9 +214,34 @@
   $('#openCart').addEventListener('click', openCart);
   $('#basketBar').addEventListener('click', openCart);
   $('#closeCart').addEventListener('click', closeCart);
+  $('#toDetails').addEventListener('click', () => goStep('details'));
+  $('#backToBasket').addEventListener('click', () => goStep('basket'));
   scrim.addEventListener('click', closeCart);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCart(); });
   $('#checkout').addEventListener('change', renderCart);
+
+  // optional GPS pin for the delivery boy + 5 km check
+  $('#locBtn').addEventListener('click', () => {
+    const st = $('#locStatus');
+    if (!navigator.geolocation) { st.className = 'loc-status bad'; st.textContent = 'Location is not available here — please type your full address with a landmark.'; return; }
+    st.className = 'loc-status'; st.textContent = '📍 Getting your location…';
+    navigator.geolocation.getCurrentPosition((pos) => {
+      const km = distanceKm(pos.coords.latitude, pos.coords.longitude, Number(settings.shopLat), Number(settings.shopLng));
+      loc = { lat: pos.coords.latitude, lng: pos.coords.longitude, km };
+      if (km > radiusKm()) {
+        st.className = 'loc-status bad';
+        st.textContent = `Sorry, you are ${km.toFixed(1)} km away. We deliver within ${radiusKm()} km of Nizampet — please choose "Pick up at shop".`;
+      } else {
+        st.className = 'loc-status ok';
+        st.textContent = `✓ Location added (${km.toFixed(1)} km from our shop)`;
+        $('#locBtn').textContent = '📍 Update my location';
+      }
+    }, (e) => {
+      loc = null;
+      st.className = 'loc-status bad';
+      st.textContent = e.code === 1 ? "Location not allowed — that's okay, just type your full address with a landmark." : 'Could not get your location — please type your full address with a landmark.';
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  });
 
   // restore saved details
   const saved = store.get('pr_customer', {});
@@ -202,15 +249,16 @@
 
   $('#checkout').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const f = new FormData(e.target);
-    const body = Object.fromEntries(f.entries());
+    const body = Object.fromEntries(new FormData(e.target).entries());
     body.items = Object.entries(cart).map(([id, qty]) => ({ id, qty }));
     const err = $('#formError');
     err.textContent = '';
     if ((body.name || '').trim().length < 2) return (err.textContent = 'Please enter your name');
     if (!/^\+?\d{10,13}$/.test((body.phone || '').replace(/[\s-]/g, ''))) return (err.textContent = 'Please enter a valid 10-digit phone number');
     if (body.mode === 'delivery' && (body.address || '').trim().length < 8) return (err.textContent = 'Please enter your full delivery address');
+    if (body.mode === 'delivery' && loc && loc.km > radiusKm()) return (err.textContent = `Sorry, we deliver within ${radiusKm()} km of Nizampet. Please choose "Pick up at shop".`);
     body.phone = body.phone.replace(/[\s-]/g, '');
+    if (body.mode === 'delivery' && loc) { body.lat = loc.lat; body.lng = loc.lng; }
     const btn = $('#placeOrder');
     btn.disabled = true; btn.textContent = 'Placing order…';
     try {
@@ -218,10 +266,10 @@
       const data = await r.json();
       if (!r.ok) throw new Error(data.error || 'Could not place order');
       store.set('pr_customer', { name: body.name, phone: body.phone, address: body.address });
-      const lines = body.items.map((i) => { const p = products.find((x) => x.id === i.id); return `• ${p.name} (${p.unit}) × ${i.qty} = ${rupee(p.price * i.qty)}`; }).join('\n');
       cart = {}; store.set('pr_cart', cart);
+      step = 'basket';
       closeCart();
-      showSuccess(data, lines, body);
+      showSuccess(data);
       load();
     } catch (ex) {
       err.textContent = ex.message;
@@ -231,37 +279,11 @@
     }
   });
 
-  function showSuccess(order, lines, body) {
+  function showSuccess(order) {
     $('#sId').textContent = order.id;
     $('#sTotal').textContent = rupee(order.total);
-    const upi = $('#sUpi'), note = $('#sUpiNote');
-    if (order.payment === 'upi' && settings.upiId) {
-      upi.hidden = false; note.hidden = false;
-      upi.href = `upi://pay?pa=${encodeURIComponent(settings.upiId)}&pn=${encodeURIComponent('Pallay Ruchulu')}&am=${order.total}&cu=INR&tn=${encodeURIComponent('Order ' + order.id)}`;
-      note.textContent = `Or pay to UPI ID: ${settings.upiId}`;
-    } else { upi.hidden = true; note.hidden = true; }
-    const msg = [
-      `🛒 *New order ${order.id}* — Pallay Ruchulu`,
-      '',
-      lines,
-      order.delivery ? `Delivery: ${rupee(order.delivery)}` : null,
-      `*Total: ${rupee(order.total)}* (${order.payment === 'upi' ? 'UPI' : 'Cash on delivery'})`,
-      '',
-      `👤 ${body.name} · 📞 ${body.phone}`,
-      body.mode === 'pickup' ? '🏪 Pickup at shop' : `🛵 Deliver to: ${body.address}`,
-      order.deliveryBy ? `🕓 ${body.mode === 'pickup' ? 'Pickup' : 'Delivery'}: ${order.deliveryBy}` : null,
-      body.note ? `📝 ${body.note}` : null
-    ].filter((l) => l !== null).join('\n');
-    const wa = waLink(msg);
-    $('#sWa').href = wa;
     $('#success').hidden = false;
     confetti();
-    // Order is saved — now take the customer straight to WhatsApp to send it.
-    // Same-tab navigation is not blocked by popup blockers; the button above stays as a fallback.
-    setTimeout(() => {
-      $('#sWaMsg').innerHTML = 'If WhatsApp didn\'t open, tap the button below to send your order.';
-      window.location.href = wa;
-    }, 300);
   }
   $('#sClose').addEventListener('click', () => ($('#success').hidden = true));
 

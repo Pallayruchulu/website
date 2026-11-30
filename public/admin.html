@@ -95,6 +95,10 @@
         </div>
         <input id="orderSearch" placeholder="Search name, phone, order ID" class="search">
       </div>
+      <div class="alert-bar" id="alertBar">
+        <span id="alertStatus">Checking WhatsApp alerts…</span>
+        <button class="btn ghost small" id="notifyNow" type="button">🔔 Send new orders to my WhatsApp now</button>
+      </div>
       <div id="orderList" class="orders"></div>
     </section>
 
@@ -224,6 +228,11 @@
         <label>Last delivery of the day<input name="deliverTill" type="time"></label>
         <label>Morning delivery before<input name="morningDeliveryBy" type="time"></label>
         <label>Late-night orders until (still go out that morning)<input name="nightCutoff" type="time"></label>
+        <div class="panel-head span" style="margin:8px 0 0"><h2>📍 Delivery area</h2></div>
+        <label>Shop latitude<input name="shopLat" inputmode="decimal"></label>
+        <label>Shop longitude<input name="shopLng" inputmode="decimal"></label>
+        <label>Deliver within (km)<input name="deliveryRadiusKm" type="number" min="1" max="50" step="0.5"></label>
+        <div class="span"><button type="button" class="btn ghost small" id="shopHere">📍 Use my current location (stand inside the shop)</button> <span class="muted small" id="shopHereMsg"></span></div>
         <div class="span"><button class="btn primary">Save settings</button></div>
       </form>
     </section>

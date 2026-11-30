@@ -31,6 +31,26 @@ server.js          local test server (same API)
 
 The site is served over HTTPS, which phones require for staff GPS check-in.
 
+### 3. WhatsApp order alerts (every 10 minutes)
+New online orders are collected and sent to the owner's WhatsApp as **one list every 10 minutes**, only when there are new orders. The list includes name, phone, address, a map pin and a one-tap **✅ Confirm to customer** link. One tap opens WhatsApp to the customer with "order received, we will deliver …" already typed.
+
+1. **Get a free CallMeBot key** (sends only to your own number): on the owner's phone, save **+34 644 66 32 62** in contacts, then send it the WhatsApp message `I allow callmebot to send me messages`. It replies with your **apikey**. If that number has changed, check https://www.callmebot.com/blog/free-api-whatsapp-messages/.
+2. In **Vercel → Settings → Environment Variables**, add:
+   | Name | Value |
+   |---|---|
+   | `CALLMEBOT_APIKEY` | the apikey from step 1 |
+   | `CRON_SECRET` | any long random text (the same value goes in step 3) |
+   | `OWNER_WHATSAPP` | optional: number to alert, e.g. `917993508884` (defaults to Settings → WhatsApp) |
+
+   Then redeploy.
+3. In **Supabase → SQL Editor**, open [`supabase/002_order_alerts.sql`](supabase/002_order_alerts.sql). Replace `YOUR-SITE.vercel.app` with your live address and `PASTE-CRON-SECRET` with your `CRON_SECRET`, then **Run**. Don't commit the filled-in copy.
+4. Check: Dashboard → **Orders** shows "✅ New orders are sent to … every 10 minutes". **🔔 Send new orders to my WhatsApp now** sends the list immediately.
+
+Note: order details (names, phones, addresses) pass through CallMeBot to reach WhatsApp. To send confirmations to customers **automatically**, you'd need the official WhatsApp Business API from Meta, which needs a separate number, business verification, approved message templates and has a per-message cost.
+
+### 4. Delivery area
+Dashboard → **Settings → Delivery area**: stand inside the shop, tap **Use my current location**, and save. Customers who share their location farther than the radius (default 5 km) are asked to choose shop pickup.
+
 ## Run locally (optional)
 ```bash
 npm install

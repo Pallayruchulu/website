@@ -49,7 +49,7 @@
   <button class="intro-skip" type="button">Skip ›</button>
 </div>
 
-<div class="ribbon"><span id="ribbonBatch">🔥 Fresh batch every day at 4 PM</span><span class="dot">•</span><span id="ribbonRules">Order 4 PM–9 PM: delivered within 1 hour (till 9:30 PM) · Order after 9 PM: delivered next morning before 7:30 AM</span><span class="dot">•</span><span id="ribbonDelivery">Free delivery above ₹300</span></div>
+<div class="ribbon"><span id="ribbonBatch">🔥 Fresh batch every day at 4 PM</span><span class="dot">•</span><span id="ribbonRules">🛵 Home delivery within 5 km of Nizampet</span><span class="dot">•</span><span id="ribbonDelivery">Free delivery above ₹300</span></div>
 <div class="thoranam" aria-hidden="true"></div>
 
 <header class="nav">
@@ -153,7 +153,7 @@
       <li><div class="step-ic">💧</div><h3>Soak</h3><p>Premium rice & urad dal soaked overnight in clean RO water.</p></li>
       <li><div class="step-ic">🪨</div><h3>Stone-grind</h3><p>Ground slowly on stone grinders — keeps it cool, smooth & fluffy.</p></li>
       <li><div class="step-ic">⏳</div><h3>Ferment</h3><p>Naturally fermented. No soda, no shortcuts, no preservatives.</p></li>
-      <li><div class="step-ic">🧺</div><h3>Pack fresh</h3><p>A fresh batch is ready every day at 4 PM — delivered till 9:30 PM, or before 7:30 AM next morning.</p></li>
+      <li><div class="step-ic">🧺</div><h3>Pack fresh</h3><p>A fresh batch is ready every day at 4 PM and delivered fresh to your door.</p></li>
     </ol>
     <div class="tip" id="tip"></div>
   </section>
@@ -198,62 +198,67 @@
   <p class="muted small">© <span id="yr"></span> Pallay Ruchulu · <a href="/admin">Owner login</a></p>
 </footer>
 
-<!-- ===== Basket drawer ===== -->
+<!-- ===== Basket drawer: step 1 basket, step 2 details ===== -->
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" aria-label="Your basket" aria-hidden="true">
   <div class="drawer-head">
-    <h3>🧺 Your basket</h3>
-    <button class="icon-btn" id="closeCart" type="button" aria-label="Close basket">✕</button>
+    <button class="icon-btn back-btn" id="backToBasket" type="button" aria-label="Back to basket" hidden>←</button>
+    <h3 id="drawerTitle">🧺 Your basket</h3>
+    <div class="step-dots" aria-hidden="true"><i class="on"></i><i id="dot2"></i></div>
+    <button class="icon-btn" id="closeCart" type="button" aria-label="Close">✕</button>
   </div>
   <div class="drawer-body">
-    <div id="cartItems"></div>
-    <div id="cartEmpty" class="empty">
-      <div class="empty-art">🥣</div>
-      <p>Your basket is empty.<br>Fresh batter is waiting!</p>
-    </div>
-    <form id="checkout" class="checkout" hidden novalidate>
-      <div class="totals">
-        <div><span>Subtotal</span><b id="subtotal">₹0</b></div>
-        <div><span>Delivery</span><b id="deliveryFee">₹0</b></div>
-        <div class="free-hint" id="freeHint"></div>
-        <div class="grand"><span>Total</span><b id="grandTotal">₹0</b></div>
-        <div class="slot" id="slotInfo"></div>
+    <section id="stepBasket">
+      <div id="cartItems"></div>
+      <div id="cartEmpty" class="empty">
+        <div class="empty-art">🥣</div>
+        <p>Your basket is empty.<br>Fresh batter is waiting!</p>
       </div>
-      <h4>Your details</h4>
+      <div id="basketFoot" hidden>
+        <div class="totals">
+          <div><span>Subtotal</span><b id="subtotal">₹0</b></div>
+          <div><span>Delivery</span><b id="deliveryFee">₹0</b></div>
+          <div class="free-hint" id="freeHint"></div>
+          <div class="grand"><span>Total</span><b id="grandTotal">₹0</b></div>
+        </div>
+        <button class="btn btn-primary full" id="toDetails" type="button">Continue →</button>
+      </div>
+    </section>
+
+    <form id="checkout" class="checkout" hidden novalidate>
       <input name="name" placeholder="Your name" autocomplete="name" required>
-      <input name="phone" placeholder="Phone number" inputmode="tel" autocomplete="tel" required>
+      <input name="phone" placeholder="Phone number (WhatsApp)" inputmode="tel" autocomplete="tel" required>
       <div class="seg">
         <label><input type="radio" name="mode" value="delivery" checked><span>🛵 Home delivery</span></label>
         <label><input type="radio" name="mode" value="pickup"><span>🏪 Pick up at shop</span></label>
       </div>
-      <textarea name="address" id="addressField" rows="2" placeholder="Flat / house no, street, area, landmark"></textarea>
-      <p class="pay-note">💵 Cash on delivery</p>
+      <div id="deliveryFields">
+        <textarea name="address" id="addressField" rows="2" placeholder="Flat / house no, street, area, landmark"></textarea>
+        <button class="loc-btn" id="locBtn" type="button">📍 Share my location for delivery</button>
+        <p class="loc-status" id="locStatus">We deliver within 5 km of Nizampet.</p>
+      </div>
       <input name="note" placeholder="Any note? (optional)">
+      <div class="pay-total"><span>💵 Cash on delivery</span><b id="payTotal">₹0</b></div>
       <p class="form-error" id="formError" role="alert"></p>
       <button class="btn btn-primary full" id="placeOrder" type="submit">Place order</button>
     </form>
   </div>
 </aside>
 
-<!-- ===== Success modal ===== -->
+<!-- ===== Order received ===== -->
 <div class="modal" id="success" hidden>
   <div class="modal-card">
-    <div class="success-art">🎉</div>
-    <h3>Thank you!</h3>
-    <p>Order <b id="sId"></b> saved · Total <b id="sTotal"></b></p>
-    <p class="wa-step" id="sWaMsg">Opening WhatsApp… just tap <b>Send</b> there.</p>
-    <a class="btn btn-wa full" id="sWa">
-      <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm5.8 15.7c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.8.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg>
-      Send order on WhatsApp</a>
-    <a class="btn btn-ghost full" id="sUpi" hidden>📱 Pay with UPI app</a>
-    <p class="muted small" id="sUpiNote" hidden></p>
-    <button class="btn btn-link" id="sClose" type="button">Continue shopping</button>
+    <div class="success-art">✅</div>
+    <h3>Order received!</h3>
+    <p>Your order number is <b id="sId"></b></p>
+    <p class="muted">Total <b id="sTotal"></b> · Cash on delivery</p>
+    <p class="wa-step">📲 We'll send you a confirmation on WhatsApp shortly.</p>
+    <button class="btn btn-primary full" id="sClose" type="button">Done</button>
   </div>
 </div>
 
 <button class="basket-bar" id="basketBar" type="button" hidden></button>
 <div class="toast" id="toast" role="status"></div>
-<script src="slot.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

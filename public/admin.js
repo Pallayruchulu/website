@@ -211,7 +211,17 @@
   function orderCard(o) {
     const pk = o.items.reduce((s, l) => s + l.qty, 0);
     const phone = (o.customer.phone || '').replace(/\D/g, '');
-    const wa = phone ? `https://wa.me/${phone.length === 10 ? '91' + phone : phone}?text=${encodeURIComponent(`Hi ${o.customer.name}, this is Pallay Ruchulu about your order ${o.id}.`)}` : '';
+    const waNum = phone.length === 10 ? '91' + phone : phone;
+    const confirmText = [
+      `Hi ${o.customer.name} 🙏`,
+      `Your Pallay Ruchulu order *${o.id}* is received ✅`,
+      o.items.map((l) => `${l.name} × ${l.qty}`).join(', '),
+      `Total: *${rupee(o.total)}* (cash on delivery)`,
+      o.mode === 'pickup' ? `Ready for pickup: ${o.customer.deliveryBy || 'soon'}` : `We will deliver: *${o.customer.deliveryBy || 'soon'}*`,
+      'Thank you! — Pallay Ruchulu'
+    ].join('\n');
+    const wa = phone ? `https://wa.me/${waNum}?text=${encodeURIComponent(o.channel === 'online' ? confirmText : `Hi ${o.customer.name}, this is Pallay Ruchulu about your order ${o.id}.`)}` : '';
+    const pin = o.customer.lat != null ? `<a href="https://maps.google.com/?q=${o.customer.lat},${o.customer.lng}" target="_blank" rel="noopener">🗺 Map pin${o.customer.distanceKm != null ? ` (${o.customer.distanceKm} km)` : ''}</a>` : (o.channel === 'online' && o.mode === 'delivery' ? '<span class="muted">🗺 no pin</span>' : '');
     const canChange = o.status !== 'cancelled' && o.channel === 'online';
     return `<div class="order ${o.status === 'new' ? 'isnew' : ''}">
       <div>
@@ -221,7 +231,7 @@
         ${o.customer.deliveryBy ? `<div class="meta" style="color:var(--green);font-weight:600">🕓 ${o.mode === 'pickup' ? 'Pickup' : 'Deliver'}: ${esc(o.customer.deliveryBy)} <span class="muted" style="font-weight:400">(promised at order time)</span></div>` : ''}
         ${o.customer.address ? `<div class="meta">📍 ${esc(o.customer.address)}</div>` : ''}
         ${o.note ? `<div class="meta">📝 ${esc(o.note)}</div>` : ''}
-        ${phone ? `<div class="contact"><a href="tel:${esc(phone)}">📞 ${esc(o.customer.phone)}</a>${wa ? `<a href="${wa}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}</div>` : ''}
+        ${phone ? `<div class="contact"><a href="tel:${esc(phone)}">📞 ${esc(o.customer.phone)}</a>${wa ? `<a href="${wa}" target="_blank" rel="noopener">${o.channel === 'online' ? '✅ Send WhatsApp confirmation' : '💬 WhatsApp'}</a>` : ''}${pin}</div>` : ''}
       </div>
       <div class="right">
         <div class="amt">${rupee(o.total)}</div>
@@ -229,7 +239,27 @@
       </div></div>`;
   }
 
+  async function loadAlertStatus() {
+    try {
+      const st = await api('/api/admin/notify-status');
+      const el = $('#alertStatus');
+      if (st.migrationNeeded) el.innerHTML = '⚠️ WhatsApp alerts: run <b>supabase/002_order_alerts.sql</b> in Supabase first.';
+      else if (!st.configured) el.innerHTML = `⚠️ WhatsApp alerts are not connected yet (CALLMEBOT_APIKEY missing). ${st.pending ? `<b>${st.pending}</b> order(s) waiting.` : ''}`;
+      else el.innerHTML = `✅ New orders are sent to <b>${esc(st.ownerNumber)}</b> every 10 minutes. ${st.pending ? `<b>${st.pending}</b> waiting for the next list.` : 'Nothing waiting.'}`;
+    } catch { /* ignore */ }
+  }
+  $('#notifyNow').addEventListener('click', async () => {
+    const b = $('#notifyNow'); b.disabled = true;
+    try {
+      const r = await api('/api/admin/notify-now', { method: 'POST' });
+      if (!r.configured) toast('WhatsApp alerts are not connected yet — see README', true);
+      else toast(r.sent ? `Sent ${r.sent} order(s) to your WhatsApp` : 'No new orders to send');
+      loadAlertStatus();
+    } catch (ex) { toast(ex.message, true); } finally { b.disabled = false; }
+  });
+
   async function loadOrders() {
+    loadAlertStatus();
     const q = $('#orderSearch').value.trim();
     let list;
     try { list = await api(`/api/admin/orders?status=${orderStatus === 'active' ? 'all' : orderStatus}&q=${encodeURIComponent(q)}`); } catch { return; }
@@ -359,6 +389,17 @@
       for (const [k, v] of Object.entries(s)) if (f[k]) f[k].value = v;
     } catch { /* ignore */ }
   }
+  $('#shopHere').addEventListener('click', () => {
+    const msg = $('#shopHereMsg');
+    if (!navigator.geolocation) { msg.textContent = 'Location not available on this device'; return; }
+    msg.textContent = 'Getting location…';
+    navigator.geolocation.getCurrentPosition((p) => {
+      const f = $('#settingsForm');
+      f.shopLat.value = p.coords.latitude.toFixed(6);
+      f.shopLng.value = p.coords.longitude.toFixed(6);
+      msg.textContent = `Got it (±${Math.round(p.coords.accuracy)} m). Click "Save settings".`;
+    }, () => { msg.textContent = 'Could not get location — allow location access and try again.'; }, { enableHighAccuracy: true, timeout: 20000 });
+  });
   $('#settingsForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const body = Object.fromEntries(new FormData(e.target).entries());

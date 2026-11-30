@@ -11,3 +11,6 @@ Thumbs.db
 .env.*
 !.env.example
 .vercel
+
+# filled-in SQL with secrets
+*.local.sql
